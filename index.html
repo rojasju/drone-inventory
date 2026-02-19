@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Drone Inventory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap');
+  :root{--bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:#1e3a5f;--accent:#00d4ff;--accent2:#ff6b35;--green:#00ff88;--red:#ff3b5c;--text:#e2eaf4;--muted:#5a7a9a;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(0,60,120,0.4) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(0,180,120,0.15) 0%,transparent 50%);}
+  header{background:linear-gradient(135deg,#0d1b2e,#0a1628);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(0,0,0,0.5);}
+  .logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#0088ff);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  header h1{font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent);}
+  header span{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-left:auto;}
+  .container{padding:16px;max-width:600px;margin:0 auto;}
+  .group-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+  .group-bar label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+  .group-id{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--accent);letter-spacing:2px;}
+  .btn-ng{margin-left:auto;background:linear-gradient(135deg,var(--accent2),#ff4500);border:none;border-radius:8px;color:white;font-family:'Exo 2',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;padding:8px 14px;cursor:pointer;text-transform:uppercase;}
+  .sec{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:14px 0 8px 4px;display:flex;align-items:center;gap:8px;}
+  .sec::after{content:'';flex:1;height:1px;background:var(--border);}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:0;transition:opacity 0.3s;}
+  .card.ok::before{opacity:1;}.card.ok{border-color:rgba(0,212,255,0.3);}
+  .ch{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .ci{font-size:20px;width:32px;text-align:center;}.cl{font-size:13px;font-weight:600;flex:1;}
+  .badge{font-family:'Share Tech Mono',monospace;font-size:10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--muted);}
+  .badge.f{background:rgba(0,255,136,0.1);border-color:rgba(0,255,136,0.4);color:var(--green);}
+  .irow{display:flex;gap:8px;}
+  .si{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:14px;padding:10px 12px;outline:none;transition:border-color 0.2s;}
+  .si:focus{border-color:var(--accent);}
+  .si::placeholder{color:var(--muted);font-size:12px;}
+  .bscan{background:linear-gradient(135deg,#003d6b,#005a9e);border:1px solid rgba(0,212,255,0.3);border-radius:8px;color:var(--accent);font-size:18px;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .mi{margin-bottom:8px;display:flex;gap:8px;align-items:center;}
+  .inum{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);width:20px;text-align:center;flex-shrink:0;}
+  .badd{background:var(--surface2);border:1px dashed rgba(0,212,255,0.3);border-radius:8px;color:var(--accent);font-size:13px;padding:8px;width:100%;cursor:pointer;margin-top:6px;}
+  .brem{background:var(--surface2);border:1px solid rgba(255,59,92,0.3);border-radius:8px;color:var(--red);font-size:16px;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .nqr{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--surface2);}
+  .nqr label{font-size:11px;color:var(--muted);cursor:pointer;}
+  .tgl{position:relative;width:32px;height:18px;flex-shrink:0;}
+  .tgl input{opacity:0;width:0;height:0;}
+  .tsl{position:absolute;cursor:pointer;inset:0;background:var(--surface2);border:1px solid var(--border);border-radius:18px;transition:0.2s;}
+  .tsl::before{content:'';position:absolute;width:12px;height:12px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:0.2s;}
+  .tgl input:checked+.tsl{background:rgba(0,212,255,0.2);border-color:var(--accent);}
+  .tgl input:checked+.tsl::before{transform:translateX(14px);background:var(--accent);}
+  .ncard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+  .nta{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:13px;padding:10px 12px;resize:none;outline:none;min-height:60px;margin-top:10px;}
+  .nta::placeholder{color:var(--muted);}
+  .arow{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+  .an{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:9px 12px;flex:1;outline:none;}
+  .an::placeholder{color:var(--muted);font-size:12px;}
+  .ack{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+  .ack input{width:16px;height:16px;accent-color:var(--green);}
+  .sub{margin-top:24px;margin-bottom:40px;}
+  .bsub{width:100%;background:linear-gradient(135deg,var(--accent),#0066cc);border:none;border-radius:12px;color:white;font-family:'Exo 2',sans-serif;font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:16px;cursor:pointer;box-shadow:0 4px 20px rgba(0,212,255,0.3);}
+  .bsub:active{transform:scale(0.98);}
+  .ps{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:12px;padding:0 4px;font-family:'Share Tech Mono',monospace;}
+  .pc{color:var(--green);}
+
+  /* SCANNER FULLSCREEN */
+  .sov{position:fixed;inset:0;background:#000;z-index:1000;display:none;flex-direction:column;}
+  .sov.on{display:flex;}
+  #qvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .s-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px 50px;}
+  .s-frame{position:relative;width:250px;height:250px;flex-shrink:0;}
+  .s-frame::before{content:'';position:absolute;inset:0;border:1px solid rgba(0,212,255,0.2);border-radius:4px;}
+  .sc{position:absolute;width:30px;height:30px;border-color:#00d4ff;border-style:solid;border-width:0;}
+  .sc.tl{top:0;left:0;border-top-width:4px;border-left-width:4px;}
+  .sc.tr{top:0;right:0;border-top-width:4px;border-right-width:4px;}
+  .sc.bl{bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;}
+  .sc.br{bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;}
+  .sline{position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent,#00d4ff,transparent);animation:sl 2s ease-in-out infinite;}
+  @keyframes sl{0%,100%{top:4px}50%{top:calc(100% - 6px)}}
+  #smsg{color:rgba(255,255,255,0.9);font-size:13px;text-align:center;font-family:'Share Tech Mono',monospace;letter-spacing:1px;background:rgba(0,0,0,0.6);padding:8px 16px;border-radius:20px;margin-top:16px;max-width:300px;}
+  #smsg.ok{color:#00ff88;}
+  #smsg.err{color:#ff6b6b;}
+  .zoom-row{display:flex;align-items:center;gap:10px;width:100%;max-width:280px;}
+  .zoom-row span{color:rgba(255,255,255,0.6);font-size:12px;white-space:nowrap;font-family:'Share Tech Mono',monospace;min-width:30px;}
+  #zslider{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;background:rgba(255,255,255,0.2);outline:none;}
+  #zslider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#00d4ff;cursor:pointer;}
+  .s-btns{display:flex;gap:12px;}
+  .bcap{background:linear-gradient(135deg,#ff6b35,#ff4500);border:none;border-radius:50px;color:white;font-family:'Exo 2',sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;padding:16px 36px;cursor:pointer;text-transform:uppercase;box-shadow:0 4px 20px rgba(255,100,0,0.5);}
+  .bclo{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);border-radius:50px;color:white;font-family:'Exo 2',sans-serif;font-size:14px;padding:16px 24px;cursor:pointer;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;font-weight:700;font-size:13px;padding:12px 24px;border-radius:50px;transition:transform 0.3s;z-index:2000;white-space:nowrap;}
+  .toast.err{background:var(--red);color:white;}
+  .toast.on{transform:translateX(-50%) translateY(0);}
+  canvas{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛸</div>
+  <h1>Drone Inventory</h1>
+  <span id="clk">--:--</span>
+</header>
+
+<div class="container">
+  <div class="group-bar">
+    <label>GRUPO #</label>
+    <div class="group-id" id="gdisp">001</div>
+    <button class="btn-ng" onclick="newGroup()">+ NUEVO GRUPO</button>
+  </div>
+
+  <div class="sec">Aeronave</div>
+  <div class="card" id="card-drone">
+    <div class="ch"><span class="ci">🛸</span><span class="cl">DRONE</span><span class="badge" id="b-drone">SIN SERIE</span></div>
+    <div class="irow">
+      <input class="si" id="s-drone" type="text" placeholder="Número de serie..." oninput="upB('drone',this.value)">
+      <button class="bscan" onclick="openScan('drone',0)">📷</button>
+    </div>
+    <div class="nqr">
+      <label class="tgl"><input type="checkbox" id="nq-drone" onchange="noQR('drone',this)"><span class="tsl"></span></label>
+      <label for="nq-drone">QR ilegible — ingreso manual</label>
+    </div>
+  </div>
+
+  <div class="sec">Control Remoto (RC)</div>
+  <div class="card" id="card-rc">
+    <div class="ch"><span class="ci">🎮</span><span class="cl">CONTROL REMOTO</span><span class="badge" id="b-rc">SIN SERIE</span></div>
+    <div id="rc-list"></div>
+    <button class="badd" onclick="addItem('rc')">＋ Agregar RC</button>
+  </div>
+
+  <div class="sec">Baterías</div>
+  <div class="card" id="card-bat">
+    <div class="ch"><span class="ci">🔋</span><span class="cl">BATERÍAS</span><span class="badge" id="b-bat">SIN SERIE</span></div>
+    <div id="bat-list"></div>
+    <button class="badd" onclick="addItem('bat')">＋ Agregar Batería</button>
+  </div>
+
+  <div class="sec">Cargadores</div>
+  <div class="card" id="card-chg">
+    <div class="ch"><span class="ci">⚡</span><span class="cl">CARGADORES</span><span class="badge" id="b-chg">SIN SERIE</span></div>
+    <div id="chg-list"></div>
+    <button class="badd" onclick="addItem('chg')">＋ Agregar Cargador</button>
+  </div>
+
+  <div class="sec">Accesorios</div>
+  <div class="ncard">
+    <div class="ch"><span class="ci">🗂️</span><span class="cl">ACCESORIOS SIN QR</span></div>
+    <div id="acc-list"></div>
+    <button class="badd" onclick="addAcc()">＋ Agregar Accesorio</button>
+  </div>
+
+  <div class="sec">Observaciones</div>
+  <div class="ncard">
+    <div class="ch"><span class="ci">📝</span><span class="cl">NOTAS DEL GRUPO</span></div>
+    <textarea class="nta" id="notes" placeholder="Observaciones, daños, estado general..."></textarea>
+  </div>
+
+  <div class="sub">
+    <button class="bsub" onclick="submitGroup()">GUARDAR GRUPO EN SHEET ↗</button>
+    <div class="ps">
+      <span>Completados: <span class="pc" id="fc">0</span></span>
+      <span id="sts">Listo</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCANNER FULLSCREEN -->
+<div class="sov" id="sov">
+  <video id="qvid" playsinline muted autoplay></video>
+  <canvas id="qcvs"></canvas>
+  <div class="s-ui">
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div style="color:rgba(255,255,255,0.4);font-size:10px;letter-spacing:3px;margin-bottom:14px;font-family:'Share Tech Mono',monospace;">ESCÁNER QR EN VIVO</div>
+      <div class="s-frame">
+        <div class="sc tl"></div><div class="sc tr"></div>
+        <div class="sc bl"></div><div class="sc br"></div>
+        <div class="sline"></div>
+      </div>
+      <div id="smsg">Apuntá al código QR</div>
+    </div>
+    <div class="zoom-row">
+      <span>🔍</span>
+      <input type="range" id="zslider" min="1" max="6" step="0.1" value="1" oninput="setZoom(this.value)">
+      <span id="zval">1x</span>
+    </div>
+    <div class="s-btns">
+      <button class="bcap" onclick="capFrame()">📸 CAPTURAR</button>
+      <button class="bclo" onclick="closeScan()">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- URL del Apps Script que guarda en Google Sheets -->
+<script>
+// ⚠️ Si cambiás el Apps Script, actualizá esta URL
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRIf147iX8XBN-lvcryENrGQS7p85LIYkmeaslYXYWWFlzBgem8wsi38D9PR9SGs7d/exec';
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<script>
+let gNum=1, scanTarget=null, vidStream=null, scanLoop=null, curTrack=null;
+const ST={rc:[],bat:[],chg:[],acc:[]};
+const LB={rc:'RC',bat:'BAT',chg:'CHG'};
+
+function init(){
+  addItem('rc',1);addItem('bat',1);addItem('bat',1);addItem('bat',1);addItem('chg',1);
+  addAcc();tick();setInterval(tick,1000);
+}
+function tick(){document.getElementById('clk').textContent=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});}
+function pad(n,d=3){return String(n).padStart(d,'0');}
+
+function newGroup(){
+  if(!confirm('¿Guardar grupo actual y empezar nuevo?'))return;
+  submitGroup(()=>{gNum++;document.getElementById('gdisp').textContent=pad(gNum);clearForm();});
+}
+function clearForm(){
+  document.getElementById('s-drone').value='';upB('drone','');
+  ['rc','bat','chg'].forEach(t=>{ST[t]=[];document.getElementById(t+'-list').innerHTML='';});
+  ST.acc=[];document.getElementById('acc-list').innerHTML='';
+  document.getElementById('notes').value='';
+  addItem('rc',1);addItem('bat',1);addItem('bat',1);addItem('bat',1);addItem('chg',1);
+  addAcc();upFC();
+}
+
+function addItem(type,silent){
+  const idx=ST[type].length;ST[type].push({serial:'',noqr:false});
+  const d=document.createElement('div');d.className='mi';d.id=`${type}-${idx}`;
+  d.innerHTML=`<span class="inum">${pad(idx+1,2)}</span>
+    <input class="si" id="si-${type}-${idx}" type="text" placeholder="${LB[type]} ${idx+1}..."
+      oninput="upIV('${type}',${idx},this.value)">
+    <button class="bscan" onclick="openScan('${type}',${idx})">📷</button>
+    <button class="brem" onclick="remItem('${type}',${idx})">✕</button>`;
+  document.getElementById(`${type}-list`).appendChild(d);
+  if(!silent)upFC();
+}
+function remItem(t,i){const e=document.getElementById(`${t}-${i}`);if(e)e.remove();ST[t][i]=null;upB2(t);}
+function upIV(t,i,v){if(ST[t][i])ST[t][i].serial=v;upB2(t);upFC();}
+function upB2(t){
+  const f=ST[t].filter(x=>x&&x.serial.trim()).length;
+  const b=document.getElementById(`b-${t}`);
+  b.textContent=f>0?`${f} CON SERIE`:'SIN SERIE';b.className='badge'+(f>0?' f':'');
+}
+function upB(t,v){
+  const b=document.getElementById(`b-${t}`);const c=document.getElementById(`card-${t}`);
+  b.textContent=v.trim()?'CON SERIE':'SIN SERIE';b.className='badge'+(v.trim()?' f':'');
+  if(c)c.className='card'+(v.trim()?' ok':'');upFC();
+}
+function noQR(t,cb){
+  const inp=document.getElementById(`s-${t}`);
+  inp.placeholder=cb.checked?'Ingresá manualmente...':'Número de serie...';
+  inp.style.borderColor=cb.checked?'var(--accent2)':'';
+  if(cb.checked)inp.focus();
+}
+function addAcc(){
+  const i=ST.acc.length;ST.acc.push({name:'',inc:false});
+  const d=document.createElement('div');d.className='arow';d.id=`ac-${i}`;
+  d.innerHTML=`<input class="an si" type="text" placeholder="Ej: Cable USB-C, Holder..."
+    oninput="ST.acc[${i}].name=this.value">
+    <label class="ack"><input type="checkbox" onchange="ST.acc[${i}].inc=this.checked"> Incluido</label>
+    <button class="brem" onclick="document.getElementById('ac-${i}').remove();ST.acc[${i}]=null">✕</button>`;
+  document.getElementById('acc-list').appendChild(d);
+}
+function upFC(){
+  let c=0;
+  if(document.getElementById('s-drone').value.trim())c++;
+  ['rc','bat','chg'].forEach(t=>ST[t].forEach(x=>{if(x&&x.serial.trim())c++;}));
+  document.getElementById('fc').textContent=c;
+}
+
+// ── SCANNER ──────────────────────────────────────────────────────
+function openScan(type,idx){
+  scanTarget={type,idx};
+  document.getElementById('sov').classList.add('on');
+  document.getElementById('zslider').value=1;
+  document.getElementById('zval').textContent='1x';
+  setMsg('Iniciando cámara...','');
+  startCam();
+}
+function setMsg(m,c){const e=document.getElementById('smsg');e.textContent=m;e.className=c||'';}
+
+function startCam(){
+  navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{exact:'environment'},width:{ideal:3840},height:{ideal:2160}}
+  }).catch(()=>navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}
+  })).then(stream=>{
+    vidStream=stream;
+    curTrack=stream.getVideoTracks()[0];
+    // Activar autofocus continuo
+    try{curTrack.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}
+    const v=document.getElementById('qvid');
+    v.srcObject=stream;
+    v.play().then(()=>{
+      setMsg('Apuntá al QR — se detecta solo','');
+      scanLoop=setInterval(autoScan,250);
+    });
+  }).catch(err=>{
+    setMsg('Error: '+err.message+'. Permití el acceso a la cámara.','err');
+  });
+}
+
+function setZoom(val){
+  val=parseFloat(val);
+  document.getElementById('zval').textContent=val.toFixed(1)+'x';
+  // Zoom óptico si el dispositivo lo soporta
+  if(curTrack){
+    try{
+      const caps=curTrack.getCapabilities();
+      if(caps.zoom){
+        const z=caps.zoom.min+(caps.zoom.max-caps.zoom.min)*((val-1)/5);
+        curTrack.applyConstraints({advanced:[{zoom:z}]});
+        return;
+      }
+    }catch(e){}
+  }
+  // Fallback: zoom digital via transform
+  const v=document.getElementById('qvid');
+  v.style.transform=`scale(${val})`;
+  v.style.transformOrigin='center center';
+}
+
+function autoScan(){
+  if(typeof jsQR==='undefined')return;
+  const v=document.getElementById('qvid');
+  if(!v.videoWidth||v.paused)return;
+  const r=decode(v);
+  if(r){clearInterval(scanLoop);scanLoop=null;setMsg('✓ '+r.substring(0,35),'ok');applyVal(r);setTimeout(closeScan,700);}
+}
+
+function capFrame(){
+  if(typeof jsQR==='undefined'){setMsg('jsQR no cargó aún, esperá un momento','err');return;}
+  const v=document.getElementById('qvid');
+  if(!v.videoWidth){setMsg('Cámara no lista todavía','err');return;}
+  const r=decode(v);
+  if(r){setMsg('✓ '+r.substring(0,35),'ok');applyVal(r);setTimeout(closeScan,700);}
+  else{setMsg('No se detectó QR. Subí el zoom o acercate más.','err');if(navigator.vibrate)navigator.vibrate([80,40,80]);}
+}
+
+// 4 intentos de decodificación
+function decode(v){
+  const W=v.videoWidth,H=v.videoHeight;
+  const cvs=document.getElementById('qcvs');
+  const ctx=cvs.getContext('2d');
+  cvs.width=W;cvs.height=H;
+  ctx.drawImage(v,0,0);
+
+  // 1. Normal
+  let d=ctx.getImageData(0,0,W,H);
+  let c=jsQR(d.data,W,H,{inversionAttempts:'dontInvert'});
+  if(c)return c.data;
+
+  // 2. Con inversión
+  c=jsQR(d.data,W,H,{inversionAttempts:'attemptBoth'});
+  if(c)return c.data;
+
+  // 3. Solo zona central
+  const cx=Math.floor(W*.15),cy=Math.floor(H*.15),cw=Math.floor(W*.7),ch=Math.floor(H*.7);
+  d=ctx.getImageData(cx,cy,cw,ch);
+  c=jsQR(d.data,cw,ch,{inversionAttempts:'attemptBoth'});
+  if(c)return c.data;
+
+  // 4. Upscale x2 (para QRs muy chicos como los de DJI)
+  const c2=document.createElement('canvas');
+  c2.width=W*2;c2.height=H*2;
+  const x2=c2.getContext('2d');
+  x2.imageSmoothingEnabled=false;
+  x2.drawImage(v,0,0,W*2,H*2);
+  d=x2.getImageData(0,0,W*2,H*2);
+  c=jsQR(d.data,W*2,H*2,{inversionAttempts:'attemptBoth'});
+  if(c)return c.data;
+
+  return null;
+}
+
+function closeScan(){
+  clearInterval(scanLoop);scanLoop=null;
+  if(vidStream){vidStream.getTracks().forEach(t=>t.stop());vidStream=null;}
+  curTrack=null;
+  const v=document.getElementById('qvid');
+  v.srcObject=null;v.style.transform='scale(1)';
+  document.getElementById('sov').classList.remove('on');
+}
+
+function applyVal(val){
+  if(!scanTarget)return;
+  const{type,idx}=scanTarget;
+  if(type==='drone'){document.getElementById('s-drone').value=val;upB('drone',val);}
+  else{const i=document.getElementById(`si-${type}-${idx}`);if(i)i.value=val;upIV(type,idx,val);}
+  toast('✓ '+val.substring(0,28));
+  scanTarget=null;
+}
+
+// ── SUBMIT → Apps Script via fetch ──────────────────────────────
+// En GitHub Pages no existe google.script.run, usamos fetch con JSONP
+function submitGroup(cb){
+  const drone=document.getElementById('s-drone').value.trim();
+  const gid=pad(gNum);
+  const notes=document.getElementById('notes').value.trim();
+  const rows=[];
+
+  rows.push({grupo:gid,tipo:'DRONE',num:'01',serie:drone,estado:drone?'OK':'SIN SERIE',notas:notes});
+  let ri=0;ST.rc.forEach(x=>{if(!x)return;ri++;rows.push({grupo:gid,tipo:'RC',num:pad(ri,2),serie:x.serial,estado:x.serial?'OK':'SIN SERIE',notas:''});});
+  let bi=0;ST.bat.forEach(x=>{if(!x)return;bi++;rows.push({grupo:gid,tipo:'BATERIA',num:pad(bi,2),serie:x.serial,estado:x.serial?'OK':'SIN SERIE',notas:''});});
+  let ci=0;ST.chg.forEach(x=>{if(!x)return;ci++;rows.push({grupo:gid,tipo:'CARGADOR',num:pad(ci,2),serie:x.serial,estado:x.serial?'OK':'SIN SERIE',notas:''});});
+  ST.acc.forEach((x,i)=>{if(!x||!x.name.trim())return;rows.push({grupo:gid,tipo:'ACCESORIO',num:pad(i+1,2),serie:'—',estado:x.inc?'INCLUIDO':'NO INCLUIDO',notas:x.name});});
+
+  document.getElementById('sts').textContent='Enviando...';
+
+  // fetch con no-cors porque Apps Script no devuelve CORS headers correctos
+  // Usamos el truco de image beacon para disparar el POST
+  const payload = encodeURIComponent(JSON.stringify(rows));
+  const url = APPS_SCRIPT_URL + '?data=' + payload;
+
+  fetch(url, {method:'GET', mode:'no-cors'})
+    .then(()=>{
+      document.getElementById('sts').textContent='Guardado ✓';
+      toast('✓ Grupo '+gid+' guardado en Sheet!');
+      if(cb)cb();
+    })
+    .catch(err=>{
+      document.getElementById('sts').textContent='Error';
+      toast('Error al guardar: '+err.message, true);
+    });
+}
+
+function toast(msg,isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(isErr?' err':'')+' on';
+  setTimeout(()=>t.className='toast'+(isErr?' err':''),3200);
+}
+
+init();
+</script>
+</body>
+</html>
